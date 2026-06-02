@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QBO Advanced — Discovery Call Flow</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.9.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f7;
+    --surface: #ffffff;
+    --surface2: #f4f4f1;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #a8a8a2;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #085041;
+    --green-mid: #0F6E56;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    background: var(--green); color: #fff;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: var(--radius);
+  }
+  .header-title { font-size: 15px; font-weight: 500; }
+  .header-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-bar-outer {
+    width: 140px; height: 6px;
+    background: var(--surface2);
+    border-radius: 99px; overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+  .progress-bar-inner {
+    height: 100%; background: var(--green); border-radius: 99px;
+    transition: width 0.3s ease;
+  }
+  .progress-label { font-size: 12px; color: var(--text2); min-width: 64px; text-align: right; }
+
+  /* Layout */
+  .main-layout {
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 188px; flex-shrink: 0;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem 0;
+    position: sticky; top: 1rem;
+  }
+  .sidebar-label {
+    font-size: 10px; font-weight: 500; color: var(--text3);
+    letter-spacing: 0.07em; text-transform: uppercase;
+    padding: 0.25rem 0.75rem 0.5rem;
+  }
+  .sidebar-divider {
+    border: none; border-top: 0.5px solid var(--border);
+    margin: 0.5rem 0;
+  }
+  .theme-btn {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; padding: 7px 12px;
+    background: transparent; border: none; border-radius: var(--radius);
+    cursor: pointer; text-align: left;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 12px; color: var(--text2);
+    transition: background 0.15s;
+  }
+  .theme-btn:hover { background: var(--surface2); }
+  .theme-btn.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+  .theme-btn .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    background: var(--border2);
+    transition: background 0.2s;
+  }
+  .theme-btn.active .dot,
+  .theme-btn.has-flags .dot { background: var(--green); }
+  .flag-chip {
+    margin-left: auto; display: flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 500; color: var(--green);
+  }
+
+  /* Content panel */
+  .content-panel {
+    flex: 1; min-width: 0;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+  }
+
+  /* Theme header */
+  .theme-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 500; color: var(--green-dark);
+    background: var(--green-light); padding: 3px 10px; border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .theme-title { font-size: 17px; font-weight: 500; margin-bottom: 3px; }
+  .theme-desc { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
+
+  /* Questions */
+  .q-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .q-card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .q-card:hover { border-color: var(--border2); }
+  .q-card.flagged {
+    border-left: 3px solid var(--green);
+    border-color: var(--green);
+  }
+  .q-header {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; background: var(--surface);
+  }
+  .q-num {
+    font-size: 10px; font-weight: 500; color: var(--text3);
+    background: var(--surface2); border-radius: 4px;
+    padding: 2px 6px; flex-shrink: 0; margin-top: 1px;
+  }
+  .q-text { font-size: 13px; flex: 1; font-style: italic; line-height: 1.55; }
+  .q-actions { display: flex; gap: 4px; flex-shrink: 0; margin-top: 2px; }
+  .q-btn {
+    border: none; background: transparent; cursor: pointer;
+    font-size: 15px; padding: 3px; border-radius: 4px; color: var(--text3);
+    transition: color 0.15s, background 0.15s;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+  .q-btn:hover { color: var(--text); background: var(--surface2); }
+  .q-btn.active { color: var(--green); }
+  .q-detail {
+    padding: 10px 12px;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface2);
+  }
+  .q-why { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+  .q-why strong { color: var(--text); font-weight: 500; }
+  .q-features { display: flex; flex-wrap: wrap; gap: 5px; }
+  .feature-tag {
+    font-size: 11px; padding: 2px 8px;
+    background: var(--green-light); color: var(--green-dark);
+    border-radius: 99px; font-weight: 500;
+  }
+
+  /* Nav row */
+  .nav-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+    padding-top: 1rem; border-top: 0.5px solid var(--border);
+  }
+  .flagged-count {
+    font-size: 12px; color: var(--text2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .flagged-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .btn-group { display: flex; gap: 8px; }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--radius);
+    font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    border: 0.5px solid var(--border2);
+    background: var(--surface); color: var(--text);
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface2); }
+  .nav-btn.primary {
+    background: var(--green); color: #fff; border-color: var(--green);
+  }
+  .nav-btn.primary:hover { background: var(--green-mid); }
+
+  /* Recommendation panel */
+  .rec-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .rec-metric {
+    background: var(--surface2); border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .rec-metric-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+  .rec-metric-val { font-size: 24px; font-weight: 500; }
+  .rec-metric-val.green { color: var(--green); }
+
+  .rec-box {
+    border: 1.5px solid var(--green);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  }
+  .rec-box-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .rec-badge {
+    background: var(--green); color: #fff;
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px;
+  }
+  .rec-plan { font-size: 16px; font-weight: 500; }
+  .rec-tagline { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+  .rec-features { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .pain-list { margin-bottom: 1.25rem; }
+  .pain-section-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .pain-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .pain-item:last-child { border-bottom: none; }
+  .pain-icon { color: var(--green); font-size: 15px; margin-top: 2px; flex-shrink: 0; }
+  .pain-text { font-size: 13px; flex: 1; }
+  .pain-theme { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-btn {
+    flex: 1; min-width: 140px; padding: 10px;
+    border-radius: var(--radius); font-size: 13px; cursor: pointer;
+    text-align: center; font-family: 'DM Sans', system-ui, sans-serif;
+    border: 0.5px solid var(--border2);
+    background: var(--surface); color: var(--text);
+    transition: background 0.15s;
+  }
+  .action-btn:hover { background: var(--surface2); }
+  .action-btn.primary {
+    background: var(--green); color: #fff; border-color: var(--green);
+  }
+  .action-btn.primary:hover { background: var(--green-mid); }
+
+  /* Print pitch modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 1.5rem; max-width: 580px; width: 100%;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .modal-title { font-size: 16px; font-weight: 500; }
+  .modal-close {
+    border: none; background: transparent; cursor: pointer;
+    font-size: 18px; color: var(--text2); border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+  .modal-close:hover { background: var(--surface2); color: var(--text); }
+  .pitch-area {
+    background: var(--surface2); border-radius: var(--radius);
+    padding: 1rem; font-size: 13px; line-height: 1.7;
+    color: var(--text); white-space: pre-wrap;
+    border: 0.5px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius);
+    font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    border: 0.5px solid var(--border2);
+    background: var(--green); color: #fff; border-color: var(--green);
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: var(--green-mid); }
+  .copy-btn.copied { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  .empty-state {
+    text-align: center; padding: 3.5rem 1rem; color: var(--text2);
+  }
+  .empty-icon { font-size: 36px; color: var(--text3); margin-bottom: 10px; }
+  .empty-text { font-size: 13px; margin-bottom: 1.25rem; }
+
+  @media (max-width: 620px) {
+    .main-layout { flex-direction: column; }
+    .sidebar { width: 100%; position: static; }
+    .rec-metrics { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="app-header">
+    <div class="header-left">
+      <span class="logo-badge">QBO Advanced</span>
+      <div>
+        <div class="header-title">Discovery Call Flow</div>
+        <div class="header-sub">Flag pain points to build your recommendation</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0 of 6 themes</span>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Value themes</div>
+      <div id="themeNav"></div>
+      <hr class="sidebar-divider">
+      <button class="theme-btn" id="recNavBtn" onclick="goToRec()">
+        <i class="ti ti-award" style="font-size:14px;" aria-hidden="true"></i>
+        <span>Recommendation</span>
+      </button>
+    </div>
+    <div class="content-panel" id="contentArea"></div>
+  </div>
+
+</div>
+
+<!-- ROI Pitch Modal -->
+<div class="modal-overlay" id="pitchModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">ROI closing pitch</span>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="pitch-area" id="pitchContent"></div>
+    <div class="modal-actions">
+      <button class="copy-btn" id="copyBtn" onclick="copyPitch()">
+        <i class="ti ti-copy" aria-hidden="true"></i> Copy to clipboard
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const themes = [
+  {
+    id: 0, icon: "ti-chart-bar",
+    tag: "Reporting & visibility",
+    title: "Reporting & business visibility",
+    desc: "Surface the cost of flying blind — budgets, KPIs, custom data",
+    questions: [
+      { q: "Walk me through how you pull together your monthly financial reports today. How long does that process take?", why: "Quantifies time lost. Advanced includes a custom report builder and KPI scorecards — most upgrades cite <strong>3–8 hours/month recovered</strong>.", features: ["Custom reports","KPI scorecard"] },
+      { q: "If I asked you right now which product line is most profitable, how quickly could you give me that answer?", why: "Creates urgency around visibility. Segues into multidimensional reporting and class/location tracking up to unlimited.", features: ["Custom reports","Classes/locations"] },
+      { q: "Do you manage a budget in QuickBooks? How do you track whether you're running over or under?", why: "Advanced supports both P&L and balance sheet budgets with automated variance alerts — lower plans have no budget-to-actual view.", features: ["Budgets & forecasts"] },
+      { q: "How are you currently forecasting revenue or cash for the next quarter? Are you doing that in a spreadsheet outside of QuickBooks?", why: "Advanced has built-in forecasting; all other QBO tiers require a third-party app. <strong>A spreadsheet answer is a buying signal.</strong>", features: ["Forecasting","Spreadsheet Sync"] },
+      { q: "Do you have multiple locations, divisions, or departments? How do you break out performance by each one?", why: "Unlimited classes and locations is Advanced-only in QBO — a direct differentiator from Plus and below.", features: ["Classes/locations","Multicompany"] },
+      { q: "Have you ever needed to consolidate reports across more than one QuickBooks company file?", why: "Multicompany reporting is an Advanced exclusive in QBO. Even one yes here justifies the upgrade.", features: ["Multicompany reporting"] }
+    ]
+  },
+  {
+    id: 1, icon: "ti-settings-automation",
+    tag: "Workflow automation",
+    title: "Workflow automation & approvals",
+    desc: "Identify manual handoffs, missed approvals, and process risk",
+    questions: [
+      { q: "When an invoice goes out, what has to happen before it leaves the building? Who needs to touch it?", why: "Advanced has configurable approval workflows for invoices, bills, and expenses. <strong>A multi-person answer signals clear ROI.</strong>", features: ["Approval workflows"] },
+      { q: "Tell me about your bill payment process. Who creates bills, who approves them, and who hits send on the payment?", why: "Bill approval workflows are Advanced-only. Discovering a separation-of-duties gap opens this conversation directly.", features: ["Approval workflows","Bill Pay"] },
+      { q: "Have you ever had a rogue expense submitted, a duplicate invoice sent, or a payment go out without the right eyes on it?", why: "A story answer anchors real dollar risk to the lack of approvals. <strong>Advanced closes that gap.</strong>", features: ["Approval workflows","Expense management"] },
+      { q: "How do your employees submit expense receipts today? Does that flow automatically into QuickBooks?", why: "Advanced enables employee expense management with receipt upload — lower tiers require manual entry.", features: ["Expense management"] },
+      { q: "Are there any transactions you currently have to enter one by one that you wish you could do in bulk?", why: "Batch enter/delete transactions is Advanced-only in QBO and a huge time saver for high-volume businesses.", features: ["Batch transactions"] },
+      { q: "Do you ever send automatic reminders to customers who haven't paid? How does that work today?", why: "Automatic email reminders to customers is an Advanced-exclusive feature. <strong>Manual follow-up is a recoverable cost.</strong>", features: ["A/R automation"] }
+    ]
+  },
+  {
+    id: 2, icon: "ti-trending-up",
+    tag: "Growth & scale",
+    title: "Business growth & scale",
+    desc: "Pressure-test whether their current plan can grow with them",
+    questions: [
+      { q: "How many people in your organization need access to QuickBooks right now? What about in two years?", why: "Advanced supports 25 users vs. 5 in Plus and 3 in Essentials. <strong>Growing teams quickly hit those walls.</strong>", features: ["User limits"] },
+      { q: "Are there people who only need to run reports — not enter transactions? Does QuickBooks handle that today?", why: "Advanced includes unlimited report-only users at no extra cost. This is frequently a hidden cost on other tiers.", features: ["Report-only users"] },
+      { q: "What does your accountant or bookkeeper need access to? Do they have their own login, or do they share yours?", why: "Advanced allows 3 accountant seats; this is often the trigger for businesses that rely heavily on outside accounting help.", features: ["Accountant users"] },
+      { q: "If your revenue doubled, what would break in your current QuickBooks setup first?", why: "Opens a strategic conversation about scale. Advanced's unlimited chart of accounts, classes, and users addresses the most common pressure points.", features: ["Scalability"] },
+      { q: "Is revenue recognition something you track — for example, recognizing income over a subscription period rather than at point of sale?", why: "Revenue recognition is Advanced-exclusive in QBO. <strong>Any SaaS, services, or subscription business likely needs this.</strong>", features: ["Revenue recognition"] },
+      { q: "Do you track fixed assets and depreciation in QuickBooks, or is that handled somewhere else?", why: "Fixed asset management is only in Advanced within QBO. Many businesses are doing this in spreadsheets unnecessarily.", features: ["Fixed assets"] }
+    ]
+  },
+  {
+    id: 3, icon: "ti-briefcase",
+    tag: "People & projects",
+    title: "People, projects & expense control",
+    desc: "Uncover job costing gaps, project profitability blindspots, and HR friction",
+    questions: [
+      { q: "Do you work on projects or jobs for clients? How do you know if a specific project actually made money?", why: "Advanced includes robust project tracking with estimates vs. actuals and WIP reports — a significant upgrade from basic projects in Plus.", features: ["Projects","Job costing"] },
+      { q: "When you estimate a job up front and then invoice it at the end, how do you compare what you thought it would cost vs. what it actually cost?", why: "Estimates vs. actuals and project cost estimates are Advanced features with strong ROI for service businesses.", features: ["Projects","Estimates vs actuals"] },
+      { q: "How do you handle change orders — when a client adds scope mid-project?", why: "Third-party app required in Plus; Advanced has it natively. <strong>Change order tracking is a major pain point in construction and professional services.</strong>", features: ["Change orders"] },
+      { q: "If three employees each submitted a $5,000 expense claim today, how would that get reviewed and approved before reimbursement?", why: "Advanced is the only QBO tier with expense approval workflows and employee expense management built in.", features: ["Expense management","Approval workflows"] },
+      { q: "Are you tracking time against projects or clients? Does that feed directly into your invoices?", why: "Advanced is needed for projects to surface the full profitability picture including time-to-invoice reconciliation.", features: ["Projects","Time tracking"] }
+    ]
+  },
+  {
+    id: 4, icon: "ti-cash",
+    tag: "Cash flow & controls",
+    title: "Cash flow & financial controls",
+    desc: "Surface late payment risk, cash visibility, and controls gaps",
+    questions: [
+      { q: "When a customer hasn't paid and the due date has passed, who catches that, and what happens next?", why: "Advanced sends automatic payment reminders — <strong>recovering even one late invoice per quarter typically exceeds the upgrade cost.</strong>", features: ["A/R automation"] },
+      { q: "How much revenue do you have outstanding in unpaid invoices right now? How quickly can you access that number?", why: "Advanced's custom dashboard and KPI scorecard put A/R visibility front and center. Manual lookup = invisible cash risk.", features: ["Reporting","A/R automation"] },
+      { q: "Do you have a clear picture of your cash position over the next 30, 60, and 90 days?", why: "Advanced includes forecasting tools and cash flow visibility. A 'no' here is a direct ROI conversation.", features: ["Forecasting","Cash flow"] },
+      { q: "Is there a point in the process where you wish more than one person had to sign off before money left the bank?", why: "Approval workflows for payments are an Advanced-exclusive control that matters heavily to business owners concerned about fraud or errors.", features: ["Approval workflows"] },
+      { q: "Have you ever had a duplicate payment go out, or found a vendor was paid twice? How was that caught?", why: "This anchors financial risk to real cost. <strong>Advanced's approval workflows reduce this risk significantly.</strong>", features: ["Approval workflows","Batch transactions"] }
+    ]
+  },
+  {
+    id: 5, icon: "ti-robot",
+    tag: "AI agents",
+    title: "AI agents & intelligent automation",
+    desc: "Differentiate on Advanced's AI features — the newest growth driver",
+    questions: [
+      { q: "How much time does your team spend on month-end close — reconciling accounts, chasing down transactions, flagging anomalies?", why: "Advanced's Accounting Agent includes reconciliation automation and anomaly detection — <strong>a massive time saver at close.</strong>", features: ["Accounting Agent","AI"] },
+      { q: "Do you have a process for following up on overdue invoices and payment reminders? Who owns that today?", why: "The Payments Agent in Advanced automates customer payment follow-up — directly recoverable value.", features: ["Payments Agent","AI"] },
+      { q: "How do you manage your customer relationships — do you have a way to track notes, tasks, and history for each customer in QuickBooks?", why: "Advanced includes the Customer Hub with notes, tasks, reputation management, and appointment scheduling — a CRM-lite that lower tiers lack.", features: ["Customer Hub","Customer Agent"] },
+      { q: "Is there any financial planning or scenario modeling you wish QuickBooks could do automatically for you?", why: "The Finance Agent in Advanced provides AI-driven financial planning and analysis — <strong>unique to this tier.</strong>", features: ["Finance Agent","Forecasting"] },
+      { q: "When you think about your bookkeeper or accountant, are there tasks they do every month that feel repetitive — posting transactions, catching errors, categorizing?", why: "Advanced's AI agents target exactly these workflows. Quantifying those hours creates a direct ROI case.", features: ["Accounting Agent","AI"] },
+      { q: "How do new leads or potential customers come in today, and how does that connect to your QuickBooks workflow?", why: "Advanced includes Lead Management (Gmail) and the Customer Agent — helping businesses connect sales pipeline to accounting.", features: ["Lead management","Customer Agent"] }
+    ]
+  }
+];
+
+let currentTheme = 0;
+let expanded = {};
+let flagged = {};
+
+function init() {
+  renderNav();
+  renderTheme(0);
+}
+
+function renderNav() {
+  const nav = document.getElementById('themeNav');
+  nav.innerHTML = themes.map((t, i) => {
+    const count = (flagged[i] || []).length;
+    const isActive = i === currentTheme;
+    return `<button class="theme-btn ${isActive ? 'active' : ''} ${count > 0 ? 'has-flags' : ''}" onclick="goToTheme(${i})">
+      <span class="dot"></span>
+      <span style="flex:1;text-align:left;">${t.tag}</span>
+      ${count > 0 ? `<span class="flag-chip"><i class="ti ti-flag" aria-hidden="true"></i>${count}</span>` : ''}
+    </button>`;
+  }).join('');
+
+  const recBtn = document.getElementById('recNavBtn');
+  if (recBtn) recBtn.className = `theme-btn ${currentTheme === -1 ? 'active' : ''}`;
+}
+
+function goToTheme(idx) {
+  currentTheme = idx;
+  renderNav();
+  renderTheme(idx);
+}
+
+function goToRec() {
+  currentTheme = -1;
+  renderNav();
+  document.getElementById('contentArea').innerHTML = buildRecHTML();
+  updateProgress();
+}
+
+function renderTheme(idx) {
+  const t = themes[idx];
+  const themeFlags = flagged[idx] || [];
+  const qs = t.questions.map((q, qi) => buildQCard(idx, qi, q)).join('');
+
+  document.getElementById('contentArea').innerHTML = `
+    <div>
+      <div class="theme-tag"><i class="ti ${t.icon}" style="font-size:13px" aria-hidden="true"></i> Theme ${idx+1} of 6</div>
+      <div class="theme-title">${t.title}</div>
+      <div class="theme-desc">${t.desc}</div>
+    </div>
+    <div class="q-list">${qs}</div>
+    <div class="nav-row">
+      <div class="flagged-count">
+        <span class="flagged-dot"></span>
+        <span id="flagCount">${themeFlags.length} pain point${themeFlags.length !== 1 ? 's' : ''} flagged</span>
+      </div>
+      <div class="btn-group">
+        ${idx > 0 ? `<button class="nav-btn" onclick="goToTheme(${idx-1})"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>` : ''}
+        ${idx < 5
+          ? `<button class="nav-btn primary" onclick="goToTheme(${idx+1})">Next theme <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`
+          : `<button class="nav-btn primary" onclick="goToRec()">Build recommendation <i class="ti ti-award" aria-hidden="true"></i></button>`
+        }
+      </div>
+    </div>
+  `;
+  updateProgress();
+}
+
+function buildQCard(themeIdx, qi, q) {
+  const isFlagged = (flagged[themeIdx] || []).includes(qi);
+  const isExpanded = !!expanded[`${themeIdx}-${qi}`];
+  return `<div class="q-card ${isFlagged ? 'flagged' : ''}" id="qcard-${themeIdx}-${qi}">
+    <div class="q-header">
+      <span class="q-num">Q${qi+1}</span>
+      <span class="q-text">"${q.q}"</span>
+      <div class="q-actions">
+        <button class="q-btn ${isFlagged ? 'active' : ''}" title="${isFlagged ? 'Remove flag' : 'Flag pain point'}" onclick="toggleFlag(${themeIdx},${qi})">
+          <i class="ti ${isFlagged ? 'ti-flag-filled' : 'ti-flag'}" aria-hidden="true"></i>
+        </button>
+        <button class="q-btn" title="Why it works" onclick="toggleExpand(${themeIdx},${qi})">
+          <i class="ti ${isExpanded ? 'ti-chevron-up' : 'ti-info-circle'}" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    ${isExpanded ? `<div class="q-detail">
+      <div class="q-why">${q.why}</div>
+      <div class="q-features">${q.features.map(f=>`<span class="feature-tag">${f}</span>`).join('')}</div>
+    </div>` : ''}
+  </div>`;
+}
+
+function toggleFlag(themeIdx, qi) {
+  if (!flagged[themeIdx]) flagged[themeIdx] = [];
+  const arr = flagged[themeIdx];
+  const pos = arr.indexOf(qi);
+  if (pos === -1) arr.push(qi); else arr.splice(pos, 1);
+  renderNav();
+  updateProgress();
+  const card = document.getElementById(`qcard-${themeIdx}-${qi}`);
+  if (card) {
+    const isFlagged = arr.includes(qi);
+    card.className = `q-card ${isFlagged ? 'flagged' : ''}`;
+    const btns = card.querySelectorAll('.q-btn');
+    btns[0].className = `q-btn ${isFlagged ? 'active' : ''}`;
+    btns[0].querySelector('i').className = `ti ${isFlagged ? 'ti-flag-filled' : 'ti-flag'}`;
+    btns[0].title = isFlagged ? 'Remove flag' : 'Flag pain point';
+    const fc = document.getElementById('flagCount');
+    if (fc) fc.textContent = `${arr.length} pain point${arr.length !== 1 ? 's' : ''} flagged`;
+  }
+}
+
+function toggleExpand(themeIdx, qi) {
+  const key = `${themeIdx}-${qi}`;
+  expanded[key] = !expanded[key];
+  renderTheme(themeIdx);
+}
+
+function updateProgress() {
+  const themed = themes.filter((_,i) => (flagged[i]||[]).length > 0).length;
+  const pct = Math.round((themed / 6) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${themed} of 6 themes`;
+}
+
+function getPainPoints() {
+  let pts = [];
+  themes.forEach((t, ti) => {
+    (flagged[ti] || []).forEach(qi => {
+      pts.push({ theme: t.tag, title: t.title, q: t.questions[qi] });
+    });
+  });
+  return pts;
+}
+
+function buildRecHTML() {
+  const painPts = getPainPoints();
+  const total = painPts.length;
+  const themedCount = Object.keys(flagged).filter(k => (flagged[k]||[]).length > 0).length;
+
+  if (total === 0) {
+    return `<div class="empty-state">
+      <div class="empty-icon"><i class="ti ti-flag" aria-hidden="true"></i></div>
+      <div class="empty-text">Flag pain points during the call to generate your recommendation.</div>
+      <button class="nav-btn" onclick="goToTheme(0)">Start discovery <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>`;
+  }
+
+  const topFeatures = {};
+  painPts.forEach(p => p.q.features.forEach(f => { topFeatures[f] = (topFeatures[f]||0)+1; }));
+  const sortedFeatures = Object.entries(topFeatures).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+  const fitLabel = total >= 6 ? 'Strong fit' : total >= 3 ? 'Good fit' : 'Possible fit';
+
+  return `
+    <div>
+      <div style="margin-bottom:1rem">
+        <div style="font-size:10px;font-weight:500;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px">Recommendation</div>
+        <div class="theme-title">QBO Advanced — ${fitLabel}</div>
+        <div class="theme-desc">${total} pain point${total!==1?'s':''} identified across ${themedCount} value theme${themedCount!==1?'s':''}</div>
+      </div>
+
+      <div class="rec-metrics">
+        <div class="rec-metric">
+          <div class="rec-metric-label">Pain points flagged</div>
+          <div class="rec-metric-val green">${total}</div>
+        </div>
+        <div class="rec-metric">
+          <div class="rec-metric-label">Themes covered</div>
+          <div class="rec-metric-val">${themedCount} / 6</div>
+        </div>
+      </div>
+
+      <div class="rec-box">
+        <div class="rec-box-top">
+          <span class="rec-badge">Recommended</span>
+          <span class="rec-plan">QuickBooks Online Advanced</span>
+        </div>
+        <div class="rec-tagline">Advanced directly addresses every pain point identified in this discovery session.</div>
+        <div class="rec-features">${sortedFeatures.map(f=>`<span class="feature-tag">${f}</span>`).join('')}</div>
+      </div>
+
+      <div class="pain-list">
+        <div class="pain-section-title">Pain points identified</div>
+        ${painPts.map(p => `<div class="pain-item">
+          <i class="ti ti-circle-check pain-icon" aria-hidden="true"></i>
+          <div>
+            <div class="pain-text">${p.q.q.length > 100 ? p.q.q.substring(0,100)+'…' : p.q.q}</div>
+            <div class="pain-theme">${p.theme}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div class="action-row">
+        <button class="action-btn" onclick="goToTheme(0)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to questions</button>
+        <button class="action-btn primary" onclick="openPitch()"><i class="ti ti-file-text" aria-hidden="true"></i> Generate ROI pitch</button>
+      </div>
+    </div>
+  `;
+}
+
+function openPitch() {
+  const painPts = getPainPoints();
+  const total = painPts.length;
+  const themedCount = Object.keys(flagged).filter(k => (flagged[k]||[]).length > 0).length;
+  const topFeatures = {};
+  painPts.forEach(p => p.q.features.forEach(f => { topFeatures[f] = (topFeatures[f]||0)+1; }));
+  const sortedFeatures = Object.entries(topFeatures).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  const themeNames = [...new Set(painPts.map(p => p.theme))];
+  const fitLabel = total >= 6 ? 'a strong' : total >= 3 ? 'a solid' : 'a compelling';
+
+  const pitch = `QBO ADVANCED — CLOSING SUMMARY
+${new Date().toLocaleDateString('en-US', {month:'long',day:'numeric',year:'numeric'})}
+
+Based on our conversation today, there's ${fitLabel} case for QuickBooks Online Advanced.
+
+WHAT WE UNCOVERED (${total} pain points across ${themedCount} themes):
+${painPts.map((p,i) => `${i+1}. ${p.q.q.replace(/"/g,'')}`).join('\n')}
+
+KEY AREAS ADDRESSED BY ADVANCED:
+${sortedFeatures.map(f => `• ${f}`).join('\n')}
+
+WHY ADVANCED — NOT PLUS:
+Advanced is the only QBO tier that includes ${sortedFeatures.slice(0,3).join(', ')}, and ${sortedFeatures[3] || 'more'} — everything we talked about today. These aren't add-ons; they're built in.
+
+ROI ANCHOR:
+Even recovering 4 hours/month of manual reporting time at $75/hr = $300/month in recovered value — typically more than the Advanced upgrade cost. Add one late invoice recovered, one duplicate payment prevented, and the math is clear in month one.
+
+NEXT STEP:
+Let's get you set up on Advanced. I can walk you through the migration — it's the same QuickBooks you already know, just with the tools that match where your business is headed.`;
+
+  document.getElementById('pitchContent').textContent = pitch;
+  document.getElementById('pitchModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('pitchModal').classList.remove('open');
+  const btn = document.getElementById('copyBtn');
+  btn.classList.remove('copied');
+  btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy to clipboard';
+}
+
+function copyPitch() {
+  const text = document.getElementById('pitchContent').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy to clipboard';
+    }, 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
